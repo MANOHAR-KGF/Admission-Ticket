@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<title>ಪ್ರವೇಶ ಪತ್ರ / Admission Ticket</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans Kannada', 'Poppins', sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 24px;
+  }
+
+  .page {
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  .select-instruction {
+    background: #fff8e1;
+    border: 1px dashed #c9992b;
+    color: #5a4a00;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Print Page Selector Bar UI */
+  .print-selector-bar {
+    background: #1f3864;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(31,56,100,0.2);
+  }
+
+  .print-selector-bar span {
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  .print-options {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .print-options label {
+    cursor: pointer;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.1);
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+
+  .print-options label:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .print-options input[type="checkbox"] {
+    accent-color: #c9992b;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  .ticket {
+    background: #ffffff;
+    border: 1px solid #d8c07a;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(31,56,100,0.12);
+    padding: 26px 30px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .ticket::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #1f3864, #c9992b, #1f3864);
+  }
+
+  .gov-line {
+    text-align: center;
+    font-weight: 700;
+    font-size: 17px;
+    color: #1f3864;
+    border-bottom: 3px double #c9992b;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    outline: none;
+  }
+
+  .gov-line[contenteditable="true"]:focus,
+  .office-line[contenteditable="true"]:focus,
+  .school-line[contenteditable="true"]:focus,
+  .note-box[contenteditable="true"]:focus,
+  .info-table td.value input[contenteditable="true"]:focus,
+  .info-table td.value select:focus,
+  table.schedule td.empty[contenteditable="true"]:focus,
+  table.schedule td[contenteditable="true"]:focus {
+    background: #fffbe8;
+  }
+
+  .office-line {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin: 2px 0;
+    outline: none;
+  }
+
+  .school-line {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #222;
+    margin: 4px 0;
+    outline: none;
+  }
+
+  .exam-line-container {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .exam-select {
+    font-family: 'Noto Sans Kannada', 'Poppins', sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: 13.5px;
+    color: #1f3864;
+    background: #f7f9fc;
+    border: 1.5px solid #1f3864;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .exam-select:focus {
+    background: #fffbe8;
+  }
+
+  .title-banner {
+    background: #1f3864;
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+    font-size: 19px;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    letter-spacing: 0.3px;
+  }
+
+  .info-photo-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .info-table {
+    flex: 1;
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  .info-table td {
+    border: 1.5px solid #1f3864;
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+
+  .info-table td.label {
+    background: #eaf1fb;
+    font-weight: 600;
+    color: #1f3864;
+    width: 42%;
+  }
+
+  .info-table td.value {
+    background: #fff;
+  }
+
+  .info-table td.value input[type="text"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .class-select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .photo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .photo-box {
+    width: 120px;
+    min-width: 120px;
+    height: 140px;
+    border: 2.5px dashed #c9992b;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 11px;
+    text-align: center;
+    background: #fdf9ef;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .photo-box input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .photo-box img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .photo-box span { display: block; }
+  .photo-box .kn { font-size: 12px; margin-bottom: 4px; color: #888; }
+
+  .photo-instruction {
+    font-size: 10.5px;
+    color: #c9992b;
+    margin-top: 4px;
+    text-align: center;
+    font-weight: 600;
+    max-width: 120px;
+    line-height: 1.2;
+  }
+
+  table.schedule {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+  }
+
+  table.schedule th {
+    background: #c9992b;
+    color: #fff;
+    font-size: 12.5px;
+    padding: 8px 6px;
+    border: 1.5px solid #1f3864;
+    text-align: center;
+  }
+
+  table.schedule td {
+    border: 1.5px solid #1f3864;
+    padding: 10px 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  table.schedule td.empty input[type="date"] {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    outline: none;
+    cursor: pointer;
+  }
+
+  table.schedule td.empty[contenteditable="true"] {
+    outline: none;
+    background: #fafafa;
+  }
+
+  table.schedule tr:nth-child(even) td:not(.empty) {
+    background: #f7f9fc;
+  }
+
+  .table-action-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .table-action-row button {
+    background: #c9992b;
+    color: #1f3864;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .table-action-row button.remove-row-btn {
+    background: #fdf2f2;
+    color: #a94442;
+    border: 1px solid #ebccd1;
+  }
+
+  .table-action-row button:hover {
+    opacity: 0.9;
+  }
+
+  .note-box {
+    background: #fbf3e3;
+    border: 1.5px solid #c9992b;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: #5a4a00;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    outline: none;
+  }
+
+  .tagline {
+    text-align: center;
+    font-weight: 700;
+    color: #1f3864;
+    font-size: 14px;
+    margin-bottom: 26px;
+    letter-spacing: 0.5px;
+  }
+
+  .signatures {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .sig {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    color: #333;
+    border-top: 1.5px solid #1f3864;
+    padding-top: 6px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  /* Dynamic print classes controlled by checkboxes */
+  body.hide-kn #ticket-kn {
+    display: none !important;
+  }
+
+  body.hide-en #ticket-en {
+    display: none !important;
+  }
+
+  @media print {
+    html, body {
+      background: #fff;
+      padding: 0;
+      margin: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      color-adjust: exact;
+    }
+    .page { max-width: 100%; }
+    .ticket {
+      box-shadow: none;
+      border-radius: 0;
+      margin-bottom: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .ticket:last-child {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .no-print { display: none !important; }
+    [contenteditable="true"] { outline: none !important; background: transparent !important; }
+    .photo-box { border-style: solid; }
+    .exam-select, .class-select { border: none; background: transparent; appearance: none; -webkit-appearance: none; }
+  }
+
+  .toolbar {
+    max-width: 850px;
+    margin: 0 auto 16px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .toolbar-right {
+    display: flex;
+    gap: 10px;
+  }
+
+  .toolbar button {
+    background: #1f3864;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toolbar button.clear-btn {
+    background: #a94442;
+  }
+
+  .toolbar button:hover { opacity: 0.9; }
+</style>
+<script>
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.querySelectorAll('.uploaded-photo').forEach(img => {
+          img.src = e.target.result;
+          img.style.display = 'block';
+        });
+        document.querySelectorAll('.photo-text').forEach(el => el.style.display = 'none');
+        saveData();
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function updateDay(dateInput) {
+    const row = dateInput.closest('tr');
+    const table = row.closest('table.schedule');
+    const ticketDiv = table.closest('.ticket');
+    const isKannada = ticketDiv.id === 'ticket-kn';
+    
+    // Find row index relative to table body (excluding header)
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const rowIndex = rows.indexOf(row) - 1;
+
+    const dateVal = dateInput.value;
+
+    const knRows = document.querySelectorAll('#ticket-kn table.schedule tr');
+    const enRows = document.querySelectorAll('#ticket-en table.schedule tr');
+
+    if (knRows[rowIndex + 1] && enRows[rowIndex + 1]) {
+      const knDateInput = knRows[rowIndex + 1].cells[1].querySelector('input[type="date"]');
+      const enDateInput = enRows[rowIndex + 1].cells[1].querySelector('input[type="date"]');
+      
+      if (knDateInput) knDateInput.value = dateVal;
+      if (enDateInput) enDateInput.value = dateVal;
+
+      if (dateVal) {
+        const dateObj = new Date(dateVal);
+        const kannadaDays = ['ಭಾನುವಾರ', 'ಸೋಮವಾರ', 'ಮಂಗಳವಾರ', 'ಬುಧವಾರ', 'ಗುರುವಾರ', 'ಶುಕ್ರವಾರ', 'ಶನಿವಾರ'];
+        const englishDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        
+        knRows[rowIndex + 1].cells[2].innerText = kannadaDays[dateObj.getDay()];
+        enRows[rowIndex + 1].cells[2].innerText = englishDays[dateObj.getDay()];
+      } else {
+        knRows[rowIndex + 1].cells[2].innerText = '';
+        enRows[rowIndex + 1].cells[2].innerText = '';
+      }
+    }
+    saveData();
+  }
+
+  function syncInputs(sourceInput) {
+    const name = sourceInput.name;
+    const value = sourceInput.value;
+    document.querySelectorAll(`[name="${name}"]`).forEach(el => {
+      if (el !== sourceInput) el.value = value;
+    });
+    saveData();
+  }
+
+  function syncSelects(sourceSelect) {
+    const className = sourceSelect.className;
+    const value = sourceSelect.value;
+    document.querySelectorAll(`.${className}`).forEach(el => {
+      if (el !== sourceSelect) el.value = value;
+    });
+    saveData();
+  }
+
+  function updatePrintVisibility() {
+    const printKn = document.getElementById('printKn').checked;
+    const printEn = document.getElementById('printEn').checked;
+
+    if (!printKn) {
+      document.body.classList.add('hide-kn');
+    } else {
+      document.body.classList.remove('hide-kn');
+    }
+
+    if (!printEn) {
+      document.body.classList.add('hide-en');
+    } else {
+      document.body.classList.remove('hide-en');
+    }
+  }
+
+  function addScheduleRow(defaultDataKn = null, defaultDataEn = null) {
+    const knTable = document.querySelector('#ticket-kn table.schedule');
+    const enTable = document.querySelector('#ticket-en table.schedule');
+
+    const nextIndex = knTable.rows.length;
+    const srNoFormatted = nextIndex < 10 ? '0' + nextIndex : '' + nextIndex;
+
+    // Add to Kannada table
+    const knRow = knTable.insertRow();
+    knRow.innerHTML = `
+      <td contenteditable="true">${srNoFormatted}</td>
+      <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+      <td class="empty" contenteditable="true">${defaultDataKn ? defaultDataKn.day : ''}</td>
+      <td contenteditable="true">${defaultDataKn ? defaultDataKn.subject : 'ಹೊಸ ವಿಷಯ'}</td>
+      <td contenteditable="true">${defaultDataKn ? defaultDataKn.time : 'ಬೆ. 11:30 ರಿಂದ 1:00'}</td>
+      <td class="empty" contenteditable="true"></td>
+    `;
+    if (defaultDataKn && defaultDataKn.date) {
+      knRow.cells[1].querySelector('input[type="date"]').value = defaultDataKn.date;
+    }
+
+    // Add to English table
+    const enRow = enTable.insertRow();
+    enRow.innerHTML = `
+      <td contenteditable="true">${srNoFormatted}</td>
+      <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+      <td class="empty" contenteditable="true">${defaultDataEn ? defaultDataEn.day : ''}</td>
+      <td contenteditable="true">${defaultDataEn ? defaultDataEn.subject : 'New Subject'}</td>
+      <td contenteditable="true">${defaultDataEn ? defaultDataEn.time : '11:30 AM to 1:00 PM'}</td>
+      <td class="empty" contenteditable="true"></td>
+    `;
+    if (defaultDataEn && defaultDataEn.date) {
+      enRow.cells[1].querySelector('input[type="date"]').value = defaultDataEn.date;
+    }
+
+    // Bind event listeners for new elements
+    knRow.querySelectorAll('[contenteditable="true"]').forEach(el => el.addEventListener('input', saveData));
+    enRow.querySelectorAll('[contenteditable="true"]').forEach(el => el.addEventListener('input', saveData));
+
+    saveData();
+  }
+
+  function removeScheduleRow() {
+    const knTable = document.querySelector('#ticket-kn table.schedule');
+    const enTable = document.querySelector('#ticket-en table.schedule');
+
+    if (knTable.rows.length > 2) {
+      knTable.deleteRow(knTable.rows.length - 1);
+      enTable.deleteRow(enTable.rows.length - 1);
+      saveData();
+    } else {
+      alert('ಕನಿಷ್ಠ ಒಂದು ಸಾಲು ಇರಬೇಕು / Minimum one row is required.');
+    }
+  }
+
+  // LocalStorage Auto-Save Logic
+  function saveData() {
+    const data = {
+      govLineKn: document.querySelectorAll('.gov-line')[0].innerHTML,
+      officeLineKn: document.querySelectorAll('.office-line')[0].innerHTML,
+      schoolLineKn: document.querySelectorAll('.school-line')[0].innerHTML,
+      examSelectKn: document.querySelectorAll('.exam-select')[0].value,
+      studentName: document.querySelector('input[name="studentName"]').value,
+      classSelect: document.querySelector('.class-select').value,
+      satsNo: document.querySelector('input[name="satsNo"]').value,
+      noteBoxKn: document.querySelectorAll('.note-box')[0].innerHTML,
+      
+      govLineEn: document.querySelectorAll('.gov-line')[1].innerHTML,
+      officeLineEn: document.querySelectorAll('.office-line')[1].innerHTML,
+      schoolLineEn: document.querySelectorAll('.school-line')[1].innerHTML,
+      examSelectEn: document.querySelectorAll('.exam-select')[1].value,
+      noteBoxEn: document.querySelectorAll('.note-box')[1].innerHTML,
+
+      scheduleRowsKn: Array.from(document.querySelectorAll('#ticket-kn table.schedule tr')).slice(1).map(row => {
+        return {
+          srNo: row.cells[0].innerHTML,
+          date: row.cells[1].querySelector('input[type="date"]').value,
+          day: row.cells[2].innerHTML,
+          subject: row.cells[3].innerHTML,
+          time: row.cells[4].innerHTML,
+          sign: row.cells[5].innerHTML
+        };
+      }),
+      scheduleRowsEn: Array.from(document.querySelectorAll('#ticket-en table.schedule tr')).slice(1).map(row => {
+        return {
+          srNo: row.cells[0].innerHTML,
+          date: row.cells[1].querySelector('input[type="date"]').value,
+          day: row.cells[2].innerHTML,
+          subject: row.cells[3].innerHTML,
+          time: row.cells[4].innerHTML,
+          sign: row.cells[5].innerHTML
+        };
+      }),
+      photoSrc: document.querySelectorAll('.uploaded-photo')[0].src || '',
+      printKn: document.getElementById('printKn').checked,
+      printEn: document.getElementById('printEn').checked
+    };
+    localStorage.setItem('admissionTicketDualData', JSON.stringify(data));
+  }
+
+  function loadData() {
+    const saved = localStorage.getItem('admissionTicketDualData');
+    if (!saved) return;
+    try {
+      const data = JSON.parse(saved);
+      if (data.govLineKn) document.querySelectorAll('.gov-line')[0].innerHTML = data.govLineKn;
+      if (data.officeLineKn) document.querySelectorAll('.office-line')[0].innerHTML = data.officeLineKn;
+      if (data.schoolLineKn) document.querySelectorAll('.school-line')[0].innerHTML = data.schoolLineKn;
+      if (data.examSelectKn) document.querySelectorAll('.exam-select')[0].value = data.examSelectKn;
+      if (data.noteBoxKn) document.querySelectorAll('.note-box')[0].innerHTML = data.noteBoxKn;
+
+      if (data.govLineEn) document.querySelectorAll('.gov-line')[1].innerHTML = data.govLineEn;
+      if (data.officeLineEn) document.querySelectorAll('.office-line')[1].innerHTML = data.officeLineEn;
+      if (data.schoolLineEn) document.querySelectorAll('.school-line')[1].innerHTML = data.schoolLineEn;
+      if (data.examSelectEn) document.querySelectorAll('.exam-select')[1].value = data.examSelectEn;
+      if (data.noteBoxEn) document.querySelectorAll('.note-box')[1].innerHTML = data.noteBoxEn;
+
+      if (data.studentName) {
+        document.querySelectorAll('input[name="studentName"]').forEach(el => el.value = data.studentName);
+      }
+      if (data.classSelect) {
+        document.querySelectorAll('.class-select').forEach(el => el.value = data.classSelect);
+      }
+      if (data.satsNo) {
+        document.querySelectorAll('input[name="satsNo"]').forEach(el => el.value = data.satsNo);
+      }
+
+      // Rebuild Schedule Rows if saved data has more/less than default 6
+      if (data.scheduleRowsKn && data.scheduleRowsKn.length > 0) {
+        const knTable = document.querySelector('#ticket-kn table.schedule');
+        const enTable = document.querySelector('#ticket-en table.schedule');
+
+        // Clear existing default rows except header
+        while (knTable.rows.length > 1) knTable.deleteRow(1);
+        while (enTable.rows.length > 1) enTable.deleteRow(1);
+
+        data.scheduleRowsKn.forEach((rData, i) => {
+          const enRData = data.scheduleRowsEn ? data.scheduleRowsEn[i] : null;
+          addScheduleRow(rData, enRData);
+        });
+      }
+
+      if (data.photoSrc && data.photoSrc !== '') {
+        document.querySelectorAll('.uploaded-photo').forEach(img => {
+          img.src = data.photoSrc;
+          img.style.display = 'block';
+        });
+        document.querySelectorAll('.photo-text').forEach(el => el.style.display = 'none');
+      }
+
+      if (data.printKn !== undefined) {
+        document.getElementById('printKn').checked = data.printKn;
+      }
+      if (data.printEn !== undefined) {
+        document.getElementById('printEn').checked = data.printEn;
+      }
+      updatePrintVisibility();
+
+    } catch (e) {
+      console.error('Error loading saved data', e);
+    }
+  }
+
+  function clearSavedData() {
+    if (confirm('ನಿಮ್ಮ ಎಲ್ಲಾ ಡೇಟಾವನ್ನು ಅಳಿಸಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? / Are you sure you want to clear all data?')) {
+      localStorage.removeItem('admissionTicketDualData');
+      location.reload();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadData();
+
+    document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      el.addEventListener('input', saveData);
+    });
+  });
+</script>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <button class="clear-btn" onclick="clearSavedData()">🗑️ Clear Data</button>
+  <div class="toolbar-right">
+    <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Print Selection Controls -->
+  <div class="print-selector-bar no-print">
+    <span>🖨️ Print Selection / ಮುದ್ರಣ ಆಯ್ಕೆ:</span>
+    <div class="print-options">
+      <label><input type="checkbox" id="printKn" checked onchange="updatePrintVisibility(); saveData();"> Kannada Page (ಪುಟ 1)</label>
+      <label><input type="checkbox" id="printEn" checked onchange="updatePrintVisibility(); saveData();"> English Page (ಪುಟ 2)</label>
+    </div>
+  </div>
+
+  <div class="select-instruction no-print">
+    💡 ಸೂಚನೆ: ಮೇಲಿನ ಬಾಕ್ಸಿನಲ್ಲಿ ಯಾವ ಪುಟಗಳು ಬೇಕೋ ಅವುಗಳನ್ನು ಟಿಕ್ ಮಾಡಿ. ವೇಳಾಪಟ್ಟಿಯ ಕೆಳಗೆ ಹೊಸ ಸಾಲುಗಳನ್ನು ಸೇರಿಸಲು ಅಥವಾ ತೆಗೆದುಹಾಕಲು ಕೆಳಗಿನ ಬಟನ್‌ಗಳನ್ನು ಬಳಸಿ.
+  </div>
+
+  <!-- ===== PAGE 1: KANNADA TICKET ===== -->
+  <div class="ticket" id="ticket-kn">
+    <div class="gov-line" contenteditable="true">ಕರ್ನಾಟಕ ಸರ್ಕಾರ, ಸಮಗ್ರ ಶಿಕ್ಷಣ ಕರ್ನಾಟಕ</div>
+    <div class="office-line" contenteditable="true">ಕ್ಷೇತ್ರ ಶಿಕ್ಷಣಾಧಿಕಾರಿಗಳು ಹಾಗೂ ಕ್ಷೇತ್ರ ಸಮನ್ವಯಾಧಿಕಾರಿಗಳ ಕಾರ್ಯಾಲಯ</div>
+    <div class="school-line" contenteditable="true">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ</div>
+    
+    <div class="exam-line-container">
+      <select class="exam-select" onchange="saveData()">
+        <option value="SA1" selected>ಪ್ರಥಮ ಸಂಕಲನಾತ್ಮಕ ಮೌಲ್ಯಾಂಕನ ಸೆಪ್ಟೆಂಬರ್ / ಅಕ್ಟೋಬರ್-2026</option>
+        <option value="SA2">ದ್ವಿತೀಯ ಸಂಕಲನಾತ್ಮಕ ಮೌಲ್ಯಾಂಕನ ಮಾರ್ಚ್ / ಏಪ್ರಿಲ್-2026</option>
+      </select>
+    </div>
+
+    <div class="title-banner">ಪ್ರವೇಶ ಪತ್ರ / ADMISSION TICKET</div>
+
+    <div class="info-photo-row">
+      <table class="info-table">
+        <tr>
+          <td class="label">ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು / Student Name</td>
+          <td class="value"><input type="text" name="studentName" placeholder="Enter student name..." oninput="syncInputs(this)"></td>
+        </tr>
+        <tr>
+          <td class="label">ತರಗತಿ / Class</td>
+          <td class="value">
+            <select class="class-select" onchange="syncSelects(this)">
+              <option value="">ತರಗತಿ ಆಯ್ಕೆಮಾಡಿ (Select Class)</option>
+              <option value="LKG">LKG</option>
+              <option value="UKG">UKG</option>
+              <option value="1st Std">1ನೇ ತರಗತಿ (1st Std)</option>
+              <option value="2nd Std">2ನೇ ತರಗತಿ (2nd Std)</option>
+              <option value="3rd Std">3ನೇ ತರಗತಿ (3rd Std)</option>
+              <option value="4th Std">4ನೇ ತರಗತಿ (4th Std)</option>
+              <option value="5th Std">5ನೇ ತರಗತಿ (5th Std)</option>
+              <option value="6th Std">6ನೇ ತರಗತಿ (6th Std)</option>
+              <option value="7th Std">7ನೇ ತರಗತಿ (7th Std)</option>
+              <option value="8th Std">8ನೇ ತರಗತಿ (8th Std)</option>
+              <option value="9th Std">9ನೇ ತರಗತಿ (9th Std)</option>
+              <option value="10th Std">10ನೇ ತರಗತಿ (10th Std)</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">ಎಸ್.ಎ.ಟಿ.ಎಸ್ ಸಂಖ್ಯೆ / SATS NO</td>
+          <td class="value"><input type="text" name="satsNo" placeholder="Enter SATS No..." oninput="syncInputs(this)"></td>
+        </tr>
+      </table>
+      <div class="photo-container">
+        <div class="photo-box" title="Click to upload photo">
+          <span class="kn photo-text">ಫೋಟೋ</span>
+          <span class="photo-text">(Affix Photo)</span>
+          <img class="uploaded-photo" alt="Student Photo">
+          <input type="file" accept="image/*" onchange="handleImageUpload(event)">
+        </div>
+        <div class="photo-instruction no-print">👆 Click to Upload Photo</div>
+      </div>
+    </div>
+
+    <table class="schedule">
+      <tr>
+        <th>ಕ್ರ.ಸಂ</th>
+        <th>ದಿನಾಂಕ<br>Date</th>
+        <th>ವಾರ<br>Day</th>
+        <th>ವಿಷಯ / Subject</th>
+        <th>ಸಮಯ / Time</th>
+        <th>ಕೊ.ಮೇ. ಸಹಿ</th>
+      </tr>
+      <tr>
+        <td contenteditable="true">01</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ಪ್ರಥಮ ಭಾಷೆ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">02</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ಗಣಿತ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">03</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ದ್ವಿತೀಯ ಭಾಷೆ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">04</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ಸಮಾಜ ವಿಜ್ಞಾನ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">05</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ವಿಜ್ಞಾನ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">06</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">ತೃತೀಯ ಭಾಷೆ</td>
+        <td contenteditable="true">ಬೆ. 11:30 ರಿಂದ 1:00</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+    </table>
+
+    <div class="table-action-row no-print">
+      <button onclick="removeScheduleRow()" class="remove-row-btn">➖ Remove Row</button>
+      <button onclick="addScheduleRow()">➕ Add Row Below</button>
+    </div>
+
+    <div class="note-box" contenteditable="true">
+      ಸೂಚನೆ: ಪರೀಕ್ಷಾ ದಿನದ ಮಧ್ಯಾಹ್ನದ ಅವಧಿಯಲ್ಲಿ ಅದೇ ವಿಷಯದ ಕುರಿತು ಮೌಖಿಕ ಪರೀಕ್ಷೆ ಇರುತ್ತದೆ. ಪ್ರವೇಶ ಪತ್ರವಿಲ್ಲದೆ ಪರೀಕ್ಷೆ ಬರೆಯಲು ಅವಕಾಶವಿಲ್ಲ. ವಿದ್ಯಾರ್ಥಿಗಳು ಬೆ. 10.00 ಗಂಟೆಯೊಳಗೆ ಪರೀಕ್ಷಾ ಕೇಂದ್ರದಲ್ಲಿ ಇರಬೇಕು.
+    </div>
+
+    <div class="tagline">THINK BEFORE INK. ALL THE BEST</div>
+
+    <div class="signatures">
+      <div class="sig">ವಿದ್ಯಾರ್ಥಿಯ ಸಹಿ</div>
+      <div class="sig">ತರಗತಿ ಶಿಕ್ಷಕರ ಸಹಿ</div>
+      <div class="sig">ಮುಖ್ಯ ಗುರುಗಳ / ಮೇಲ್ವಿಚಾರಕರ ಸಹಿ</div>
+    </div>
+  </div>
+  <!-- ===== End Kannada Ticket ===== -->
+
+
+  <!-- ===== PAGE 2: ENGLISH TICKET ===== -->
+  <div class="ticket" id="ticket-en">
+    <div class="gov-line" contenteditable="true">Government of Karnataka, Samagra Shikshana Karnataka</div>
+    <div class="office-line" contenteditable="true">Office of the Block Education Officer & Block Resource Coordinator</div>
+    <div class="school-line" contenteditable="true">Government Higher Primary School</div>
+    
+    <div class="exam-line-container">
+      <select class="exam-select" onchange="saveData()">
+        <option value="SA1" selected>First Summative Assessment September / October-2026</option>
+        <option value="SA2">Second Summative Assessment March / April-2026</option>
+      </select>
+    </div>
+
+    <div class="title-banner">ADMISSION TICKET</div>
+
+    <div class="info-photo-row">
+      <table class="info-table">
+        <tr>
+          <td class="label">Student Name</td>
+          <td class="value"><input type="text" name="studentName" placeholder="Enter student name..." oninput="syncInputs(this)"></td>
+        </tr>
+        <tr>
+          <td class="label">Class</td>
+          <td class="value">
+            <select class="class-select" onchange="syncSelects(this)">
+              <option value="">Select Class</option>
+              <option value="LKG">LKG</option>
+              <option value="UKG">UKG</option>
+              <option value="1st Std">1st Std</option>
+              <option value="2nd Std">2nd Std</option>
+              <option value="3rd Std">3rd Std</option>
+              <option value="4th Std">4th Std</option>
+              <option value="5th Std">5th Std</option>
+              <option value="6th Std">6th Std</option>
+              <option value="7th Std">7th Std</option>
+              <option value="8th Std">8th Std</option>
+              <option value="9th Std">9th Std</option>
+              <option value="10th Std">10th Std</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td class="label">SATS NO</td>
+          <td class="value"><input type="text" name="satsNo" placeholder="Enter SATS No..." oninput="syncInputs(this)"></td>
+        </tr>
+      </table>
+      <div class="photo-container">
+        <div class="photo-box" title="Click to upload photo">
+          <span class="kn photo-text">Photo</span>
+          <span class="photo-text">(Affix Photo)</span>
+          <img class="uploaded-photo" alt="Student Photo">
+          <input type="file" accept="image/*" onchange="handleImageUpload(event)">
+        </div>
+        <div class="photo-instruction no-print">👆 Click to Upload Photo</div>
+      </div>
+    </div>
+
+    <table class="schedule">
+      <tr>
+        <th>Sl. No</th>
+        <th>Date</th>
+        <th>Day</th>
+        <th>Subject</th>
+        <th>Time</th>
+        <th>Invigilator Sign</th>
+      </tr>
+      <tr>
+        <td contenteditable="true">01</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">First Language</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">02</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">Mathematics</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">03</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">Second Language</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">04</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">Social Science</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">05</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">Science</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">06</td>
+        <td class="empty"><input type="date" onchange="updateDay(this)"></td>
+        <td class="empty" contenteditable="true"></td>
+        <td contenteditable="true">Third Language</td>
+        <td contenteditable="true">11:30 AM to 1:00 PM</td>
+        <td class="empty" contenteditable="true"></td>
+      </tr>
+    </table>
+
+    <div class="table-action-row no-print">
+      <button onclick="removeScheduleRow()" class="remove-row-btn">➖ Remove Row</button>
+      <button onclick="addScheduleRow()">➕ Add Row Below</button>
+    </div>
+
+    <div class="note-box" contenteditable="true">
+      Note: Oral examination for the respective subject will be conducted during the afternoon session of the exam day. Entry without admission ticket is not allowed. Students must be present at the examination center by 10:00 AM.
+    </div>
+
+    <div class="tagline">THINK BEFORE INK. ALL THE BEST</div>
+
+    <div class="signatures">
+      <div class="sig">Student Signature</div>
+      <div class="sig">Class Teacher Signature</div>
+      <div class="sig">Headmaster / Invigilator Sign</div>
+    </div>
+  </div>
+  <!-- ===== End English Ticket ===== -->
+
+</div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <!-- ಇದು ಮೊಬೈಲ್‌ನಲ್ಲಿಯೂ ಡೆಸ್ಕ್‌ಟಾಪ್ ವ್ಯೂ ಬರುವುದನ್ನು ಖಚಿತಪಡಿಸುತ್ತದೆ -->
+    <meta name="viewport" content="width=1200, initial-scale=1.0">
+    <title>ನಿಮ್ಮ ಪೇಜ್ ಶೀರ್ಷಿಕೆ</title>
+</head>
+
+
+
+
+
+
+
+
+
+
+
+<style>
+@media print{
+  .no-print{
+    display:none !important;
+  }
+}
+</style>
+
+<div class="no-print" style="text-align:center;margin:15px 0;">
+  <a href="https://bilingualmediumschools.blogspot.com/2026/04/home-page.html"
+     target="_blank"
+     style="display:inline-block;
+            background:#1565c0;
+            color:#fff;
+            text-decoration:none;
+            padding:10px 18px;
+            border-radius:8px;
+            font-weight:bold;
+            font-size:16px;">
+<br> ರಚನೆ: ಮನೋಹರ್ ಆರ್‌ ಕೆ.ಜಿ.ಎಫ್<br>
+    🌐 School Resource Centre – Click Here to Visit
+  </a>
+</div>
